@@ -3,7 +3,7 @@ import {
   updateProfilePicture,
 } from "@/services/image.service";
 import { verifyToken } from "@/utils/auth";
-import { mkdir, readFile, unlink, writeFile } from "fs/promises";
+import { mkdir, unlink, writeFile } from "fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 
@@ -70,11 +70,11 @@ const POST = async (request: NextRequest) => {
     const buffer = Buffer.from(bytes);
     const extension = image.type.split("/")[1];
     const fileName = `${crypto.randomUUID()}.${extension}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "profiles");
+    const uploadDir = path.join(process.cwd(), "uploads", "profiles");
     await mkdir(uploadDir, { recursive: true });
     const filePath = path.join(uploadDir, fileName);
     await writeFile(filePath, buffer);
-    const imageUrl = `/uploads/profiles/${fileName}`;
+    const imageUrl = `/api/uploads/profiles/${fileName}`;
     try {
       const res = await updateProfilePicture(user.id, imageUrl);
       if (!res) {

@@ -1,5 +1,7 @@
-import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
+
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 
 export const metadata: Metadata = {
   title: "استعادة كلمة المرور",
@@ -11,7 +13,11 @@ export const metadata: Metadata = {
 };
 
 const Page = () => {
-  return <ForgotPassword />;
+  return (
+    <Suspense fallback={null}>
+      <ForgotPassword />
+    </Suspense>
+  );
 };
 
 export default Page;

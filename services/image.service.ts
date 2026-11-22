@@ -22,14 +22,15 @@ const updateProfilePicture = async (id: number, imageUrl: string) => {
   ) {
     const oldImagePath = path.join(
       process.cwd(),
-      "public",
-      oldImageUrl.slice(1),
+      "uploads",
+      "profiles",
+      path.basename(oldImageUrl),
     );
 
     try {
       await unlink(oldImagePath);
     } catch (error) {
-      return null;
+      console.error("Error deleting old profile picture:", error);
     }
   }
 
@@ -38,12 +39,8 @@ const updateProfilePicture = async (id: number, imageUrl: string) => {
 
 const getProfilePictureURL = async (id: number) => {
   const profilePictureURL = await prisma.users.findUnique({
-    where: {
-      id,
-    },
-    select: {
-      picture: true,
-    },
+    where: { id },
+    select: { picture: true },
   });
 
   return profilePictureURL?.picture;
