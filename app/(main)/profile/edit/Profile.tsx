@@ -223,6 +223,8 @@ const Profile = () => {
                 value={user.email}
                 disabled
                 readOnly
+                dir="ltr"
+                style={{ textAlign: "right" }}
               />
             </div>
 

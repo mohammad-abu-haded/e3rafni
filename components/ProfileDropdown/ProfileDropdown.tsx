@@ -1,7 +1,7 @@
 import { ApiResponse } from "@/types";
 import styles from "./ProfileDropdown.module.css";
 import { toast } from "react-toastify";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import EditIcon from "@/public/edit.svg";
 import LogoutIcon from "@/public/logout.svg";
 import { Dispatch, SetStateAction } from "react";
@@ -12,7 +12,7 @@ interface IProps {
 const ProfileDropdown = ({ setIconClassName }: IProps) => {
   const router = useRouter();
   const editProfile = () => {
-    router.replace("/profile/edit");
+    router.push("/profile/edit");
     setIconClassName("bottom-arrow");
   };
 
@@ -29,7 +29,7 @@ const ProfileDropdown = ({ setIconClassName }: IProps) => {
     const result: ApiResponse = await response.json();
     if (result.success) {
       toast.success(result.message);
-      redirect("/login");
+      router.replace("/login");
     } else {
       toast.error("فشل تسجيل الخروج");
     }

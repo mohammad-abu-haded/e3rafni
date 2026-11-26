@@ -192,7 +192,9 @@ const PlayerCards = ({
                         ? "بانتظار انتهاء دور اللاعب الآخر"
                         : isPlaying
                           ? "بانتظار تحديد الدور"
-                          : "لم تبدأ الجولة بعد"}
+                          : round.status === RoundStatus.FINISHED
+                            ? "انتهت الجولة"
+                            : "لم تبدأ الجولة بعد"}
                   </div>
                 )}
               </div>

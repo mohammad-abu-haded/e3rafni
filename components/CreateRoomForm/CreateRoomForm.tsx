@@ -17,7 +17,7 @@ import { toast } from "react-toastify";
 import { nanoid } from "nanoid";
 import { PostData } from "@/services/api.service";
 import ActionButton from "../ActionButton/ActionButton";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import LeftArrowIcon from "@/public/left-arrow.svg";
 
 const getTextColor = (backgroundColor: string) => {
@@ -78,6 +78,7 @@ const validateCard = (
 };
 
 const CreateRoomForm = () => {
+  const router = useRouter();
   const [name, setName] = useState<string>("");
   const [isPrivate, setIsPrivate] = useState<boolean>(true);
   const [capacity, setCapacity] = useState<number | "">("");
@@ -267,7 +268,7 @@ const CreateRoomForm = () => {
     setCardIndex(-1);
     setIsUpdateCard(false);
     setLastRoomSettings(createRoomBody);
-    result.data && redirect(`/rooms/${result.data.code.toLocaleLowerCase()}`);
+    result.data && router.replace(`/rooms/${result.data.code.toLowerCase()}`);
   };
 
   const cancelSubmit = () => {

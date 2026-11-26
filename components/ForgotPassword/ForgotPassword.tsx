@@ -79,7 +79,7 @@ const ForgotPassword = () => {
     }
 
     toast.success(result.message);
-    router.push(`/forgot-password?step=3&email=${encodeURIComponent(email)}`);
+    router.replace(`/forgot-password?step=3&email=${encodeURIComponent(email)}`);
   };
 
   const handlePasswordSubmit = async () => {

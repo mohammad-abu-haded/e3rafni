@@ -5,7 +5,7 @@ import RoomParticipants from "../RoomParticipants/RoomParticipants";
 import styles from "./RoomPage.module.css";
 import { useEffect, useRef, useState } from "react";
 import { GetData, PostData } from "@/services/api.service";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import RoomActions from "../RoomActions/RoomActions";
 import { io } from "socket.io-client";
 import { toast } from "react-toastify";
@@ -150,7 +150,7 @@ const RoomPage = ({ roomCode, userId }: IProps) => {
 
       const handleRoomEnded = () => {
         toast.info("تم إنهاء الغرفة من قبل صاحبها");
-        router.push("/");
+        router.replace("/");
       };
 
       const handleRoundStarted = () => {

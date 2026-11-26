@@ -49,7 +49,7 @@ const RoomInfoCard = (props: IProps) => {
 
   useEffect(() => {
     setRoomUrl(
-      `${window.location.origin}/rooms/${props.roomCode.toLocaleLowerCase()}`,
+      `${window.location.origin}/rooms/${props.roomCode.toLowerCase()}`,
     );
   }, [props.roomCode]);
 

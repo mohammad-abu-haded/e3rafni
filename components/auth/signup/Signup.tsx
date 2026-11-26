@@ -56,7 +56,7 @@ const Signup = () => {
 
           {step === 2 && (
             <OtpStep
-              onNext={() => router.push("/signup?complete=true")}
+              onNext={() => router.replace("/signup?complete=true")}
               email={email}
             />
           )}

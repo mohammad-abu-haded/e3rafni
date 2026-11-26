@@ -23,7 +23,7 @@ const GET = async (request: NextRequest, { params }: IProps) => {
       );
     }
 
-    const currentRound = await getCurrentRound(roomCode, user.id);
+    const currentRound = await getCurrentRound(roomCode, user.id, true);
     if (!currentRound) {
       return NextResponse.json(
         { success: false, message: "لا يوجد جولة حالية لهذه الغرفة" },
@@ -47,7 +47,8 @@ const GET = async (request: NextRequest, { params }: IProps) => {
     if (myRoundRule && roundWords) {
       if (
         myRoundRule === RoundMemberType.RULER ||
-        myRoundRule === RoundMemberType.VIEWER
+        myRoundRule === RoundMemberType.VIEWER ||
+        currentRound.status === "FINISHED"
       ) {
         for (const roundWord of roundWords) {
           visiblePlayerWords.push({
@@ -62,6 +63,15 @@ const GET = async (request: NextRequest, { params }: IProps) => {
               playerId: roundWord.playerId,
               word: roundWord.word,
             });
+        }
+      }
+    } else {
+      if (!myRoundRule && roundWords && currentRound.status === "FINISHED") {
+        for (const roundWord of roundWords) {
+          visiblePlayerWords.push({
+            playerId: roundWord.playerId,
+            word: roundWord.word,
+          });
         }
       }
     }

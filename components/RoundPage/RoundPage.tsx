@@ -23,7 +23,7 @@ import {
 import ConfirmCardDialog from "../ConfirmCardDialog/ConfirmCardDialog";
 import ActionButton from "../ActionButton/ActionButton";
 import { API_ERROR_RESPONSE } from "@/constant/api.constants";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { getCurrentTurnPlayer } from "@/utils/round";
 import RoundHeader from "../RoundHeader/RoundHeader";
 import RoundProgress from "../RoundProgress/RoundProgress";
@@ -38,6 +38,7 @@ interface IProps {
 }
 
 const RoundPage = ({ roomCode, userId }: IProps) => {
+  const router = useRouter();
   const [roomMembers, setRoomMembers] = useState<RoomMember[]>([]);
   const roomMembersRef = useRef<RoomMember[]>([]);
   const roomCardsRef = useRef<CardWithUsage[]>([]);
@@ -50,12 +51,13 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
   const [editingPlayerId, setEditingPlayerId] = useState<number | null>(null);
   const [editedWord, setEditedWord] = useState("");
   const [isUpdatingWord, setIsUpdatingWord] = useState(false);
+  const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const getRoomMembers = async () => {
     const result = await fetchRoomMembers(roomCode);
 
     if (result.hasError) {
-      redirect(`/rooms/${roomCode}`);
+      router.replace(`/rooms/${roomCode}`);
     }
 
     const members = result.roomMembers ?? [];
@@ -68,7 +70,7 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
     const result = await fetchRoundMembers(roomCode);
 
     if (result.hasError) {
-      redirect(`/rooms/${roomCode}`);
+      router.replace(`/rooms/${roomCode}`);
     }
 
     const fetchedRoundMembers = result.roundMembers ?? [];
@@ -83,7 +85,7 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
     const result = await fetchVisiblePlayerWords(roomCode);
 
     if (result.hasError) {
-      redirect(`/rooms/${roomCode}`);
+      router.replace(`/rooms/${roomCode}`);
     }
 
     setPlayerWords(result.visiblePlayerWords ?? []);
@@ -121,7 +123,7 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
       result.data.status !== RoundStatus.PLAYING
     ) {
       toast.error("لم تبدأ الجولة بعد");
-      redirect(`/rooms/${roomCode}`);
+      router.replace(`/rooms/${roomCode}`);
     }
 
     setRound(result.data);
@@ -233,13 +235,20 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
     };
 
     const handleRoomEnded = () => {
+      if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
       toast.info("تم إنهاء الغرفة من قبل صاحبها");
-      redirect("/");
+      router.replace("/");
     };
 
-    const handleRoundEnded = () => {
-      toast.info("تم إنهاء الجولة");
-      redirect(`/rooms/${roomCode}`);
+    const handleRoundEnded = async () => {
+      setRound((prev) => prev && { ...prev, status: RoundStatus.FINISHED });
+      toast.info("انتهت الجولة، ستعود إلى الغرفة خلال 8 ثوانٍ");
+      await getPlayerWords();
+
+      if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
+      redirectTimeoutRef.current = setTimeout(() => {
+        router.replace(`/rooms/${roomCode.toLowerCase()}`);
+      }, 8000);
     };
 
     socket.on("connect", handleConnect);
@@ -269,6 +278,11 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
     };
   }, [roomCode]);
 
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current) clearTimeout(redirectTimeoutRef.current);
+    };
+  }, []);
   const [currentTurnPlayer, setCurrentTurnPlayer] = useState<Pick<
     User,
     "id" | "name"
@@ -367,7 +381,10 @@ const RoundPage = ({ roomCode, userId }: IProps) => {
             {roomCards.map((card) => {
               const usedCount = getPlayerCardUsage(card, userId);
               const isLimitReached = usedCount >= card.maxPerPlayer;
-              const canUseCard = roundRule === "PLAYER" && !isLimitReached;
+              const canUseCard =
+                roundRule === "PLAYER" &&
+                !isLimitReached &&
+                round.status === RoundStatus.PLAYING;
 
               return (
                 <div

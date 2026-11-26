@@ -12,7 +12,7 @@ import { profilePlaceholderBase64 } from "@/constant/profilePlaceholder";
 import { PostData } from "@/services/api.service";
 import { API_ERROR_RESPONSE } from "@/constant/api.constants";
 import { io } from "socket.io-client";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   getRoundLabel,
   getWinLabel,
@@ -36,6 +36,7 @@ const RoundSetup = ({
   roomMembers,
   onClose,
 }: IProps) => {
+  const router = useRouter();
   const [roundDuration, setRoundDuration] = useState<number | string>("");
   const [turnDuration, setTurnDuration] = useState<number | undefined>();
   const [player1, setPlayer1] = useState<number>();
@@ -156,7 +157,7 @@ const RoundSetup = ({
     }
     toast.success(result.message);
     socket.emit("server:round-started", roomCode);
-    redirect(`/rooms/${roomCode.toLocaleLowerCase()}/round`);
+    router.push(`/rooms/${roomCode.toLowerCase()}/round`);
   };
 
   const handlePlayerSelect = (memberId: number, player: 1 | 2) => {

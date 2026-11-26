@@ -6,7 +6,7 @@ import EmailIcon from "@/public/email.svg";
 import LockIcon from "@/public/lock.svg";
 import styles from "./login.module.css";
 import { useState } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { ApiResponse } from "@/types";
 import { PostData } from "@/services/api.service";
@@ -19,6 +19,7 @@ const LoginForm = () => {
   const [password, setPassword] = useState("");
 
   const handleSubmit = async (formData: FormData) => {
+    const router = useRouter();
     const emailInput = formData.get("email") as string;
     const passwordInput = formData.get("password") as string;
     if (!emailInput) return void toast.error("البريد الإلكتروني مطلوب");
@@ -32,7 +33,7 @@ const LoginForm = () => {
       toast.success(result.message);
       setEmail("");
       setPassword("");
-      redirect("/");
+      router.replace("/");
     } else {
       toast.error(result.message);
     }

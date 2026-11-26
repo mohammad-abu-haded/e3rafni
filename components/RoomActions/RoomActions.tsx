@@ -13,7 +13,7 @@ import ActionButton from "../ActionButton/ActionButton";
 import { PostData } from "@/services/api.service";
 import { API_ERROR_RESPONSE } from "@/constant/api.constants";
 import { toast } from "react-toastify";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { io } from "socket.io-client";
 import RoundSetup from "../RoundSettingsModal/RoundSettingsModal";
 import { RoundStatus } from "@/app/generated/prisma/enums";
@@ -38,7 +38,7 @@ interface IProps {
 
 const RoomActions = (props: IProps) => {
   const router = useRouter();
-  const roomUrl = `${window.location.origin}/rooms/${props.roomCode.toLocaleLowerCase()}`;
+  const roomUrl = `${window.location.origin}/rooms/${props.roomCode.toLowerCase()}`;
   const [showRoundRulerSelector, setShowRoundRulerSelector] = useState(false);
   const [showRoundSetup, setShowRoundSetup] = useState(false);
   const shareRoom = async () => {
@@ -84,7 +84,7 @@ const RoomActions = (props: IProps) => {
       socket.emit("server:room-member-left", props.roomCode);
     }
     toast.success(result.message);
-    redirect("/");
+    router.replace("/");
   };
 
   const joinRound = () => {

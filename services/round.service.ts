@@ -313,7 +313,11 @@ export const getRound = async (roundId: number, userId: number) => {
   }
 };
 
-export const getCurrentRound = async (roomCode: string, userId: number) => {
+export const getCurrentRound = async (
+  roomCode: string,
+  userId: number,
+  includeFinished = false,
+) => {
   try {
     const room = await getRoomByCode(roomCode, userId);
     if (!room || !(await isRoomMember(room.id, userId))) {
@@ -327,9 +331,9 @@ export const getCurrentRound = async (roomCode: string, userId: number) => {
           roomId: room.id,
           roundNumber: currentRound,
         },
-        status: {
-          not: RoundStatus.FINISHED,
-        },
+        ...(!includeFinished && {
+          status: { not: RoundStatus.FINISHED },
+        }),
       },
     });
 

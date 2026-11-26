@@ -39,7 +39,7 @@ const GoogleButton = () => {
 
             if (result.success) {
               toast.success(result.message);
-               router.push("/");
+               router.replace("/");
             } else {
               toast.error(result.message);
             }
