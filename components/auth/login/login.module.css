@@ -90,10 +90,8 @@
 .google-button > div {
   width: 100%;
   min-width: 0;
-}
-
-.google-button iframe {
-  max-width: 100% !important;
+  display: flex;
+  justify-content: center;
 }
 
 .divider {

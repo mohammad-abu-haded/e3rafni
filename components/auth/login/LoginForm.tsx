@@ -17,9 +17,9 @@ const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const router = useRouter();
 
   const handleSubmit = async (formData: FormData) => {
-    const router = useRouter();
     const emailInput = formData.get("email") as string;
     const passwordInput = formData.get("password") as string;
     if (!emailInput) return void toast.error("البريد الإلكتروني مطلوب");

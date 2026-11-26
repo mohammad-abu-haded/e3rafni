@@ -39,7 +39,7 @@ const GoogleButton = () => {
 
             if (result.success) {
               toast.success(result.message);
-               router.replace("/");
+              router.replace("/");
             } else {
               toast.error(result.message);
             }
@@ -52,6 +52,8 @@ const GoogleButton = () => {
 
       buttonRef.current.innerHTML = "";
 
+      const buttonWidth = Math.min(buttonRef.current.offsetWidth || 400, 400);
+
       window.google.accounts.id.renderButton(buttonRef.current, {
         type: "standard",
         theme: "outline",
@@ -59,6 +61,7 @@ const GoogleButton = () => {
         text: "continue_with",
         shape: "rectangular",
         logo_alignment: "left",
+        width: buttonWidth,
       });
 
       return true;
